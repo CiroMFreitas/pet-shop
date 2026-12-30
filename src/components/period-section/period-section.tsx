@@ -1,7 +1,8 @@
 import { Sun, Cloudy, Moon } from "lucide-react";
+import { AppointmentPeriod } from "@/types/appointments";
 
 type PeriodSectionProps = {
-    period: "morning" | "afternoon" | "evening";
+    period: AppointmentPeriod;
 };
 
 const periodIcons = {
@@ -16,12 +17,16 @@ export function PeriodSection({
     return (
         <section className="mb-8 bg-background-tertiary rounded-xl">
             <div className="flex items-center px-5 py-3 justify-between border-b border-[#2E2C30]">
-                <div>
-                    {periodIcons[period?.type]}
+                <div className="flex items-center gap-2">
+                    {periodIcons[period.type]}
                     <h2 className="text-label-large-size text-content-primary">
-                        {period?.title}
+                        {period.title}
                     </h2>
                 </div>
+
+                <span className="text-label-large-size text-content-secondary">
+                    {period.timeRange}
+                </span>
             </div>
         </section>
     );
