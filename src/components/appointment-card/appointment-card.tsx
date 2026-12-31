@@ -1,14 +1,17 @@
 import { Appointment } from "@/types/appointments";
+import { cn } from "cn";
 
 type AppointmentCardProps = {
     appointment: Appointment;
+    isFirstInSection?: boolean
 };
 
 export function AppointmentCard({
-    appointment
+    appointment,
+    isFirstInSection,
 }: AppointmentCardProps) {
     return (
-        <div>
+        <div className={cn("grid grid-cols-2 md:grid-cols-[15%_35%_30%_20%] items-center", !isFirstInSection && "border-T border-border-divisor")}>
             <div className="text-left pr-4 md:pr-0">
                 <span className="text-label-small-size text-content-primary font-semibold">{appointment.time}</span>
             </div>

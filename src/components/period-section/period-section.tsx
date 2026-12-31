@@ -39,7 +39,7 @@ export function PeriodSection({
                         </div>
 
                         {period.appointments.map((appointment, index) => (
-                            <AppointmentCard key={appointment.id} appointment={appointment} />
+                            <AppointmentCard key={appointment.id} appointment={appointment} isFirstInSection={index === 0} />
                         ))}
                     </div>
                 </div>

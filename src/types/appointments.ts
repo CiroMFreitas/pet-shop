@@ -7,7 +7,7 @@ export type Appointment = {
     tutorName: string;
     phone: string;
     description: string;
-    scheduleAt: Date;
+    scheduledAt: Date;
     period: AppointmentPeriodDay;
 }
 
