@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
-import { Inter, Geist } from "next/font/google";
-import "@/styles/globals.css";
 import { cn } from "@/lib/utils";
+import "@/styles/globals.css";
+import type { Metadata } from "next";
+import { Geist, Inter } from "next/font/google";
+import { Toaster } from "sonner";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 const inter = Inter({
   variable: "--font-inter",
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={cn("antialiased", inter.variable, interTight.variable, "font-sans", geist.variable)}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster position="top-right" />
+      </body>
     </html>
   );
 }

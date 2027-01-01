@@ -6,6 +6,7 @@ import { format, setHours, setMinutes, startOfToday } from "date-fns";
 import { CalendarIcon, ChevronDownIcon, Clock, Loader2, PawPrint, Phone, User } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { IMaskInput } from "react-imask";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
@@ -53,7 +54,13 @@ export function AppointmentForm() {
     });
 
     const onSubmit = (data: AppointmentFormValues) => {
-        console.log(data);
+        const [hour, minute] = data.time.split(":");
+        const scheduleAt = new Date(data.scheduleAt);
+        scheduleAt.setHours(Number(hour), Number(minute), 0, 0);
+
+        toast.success("Agendamento criado com sucesso!");
+
+        console.log(scheduleAt);
     };
 
     return (
