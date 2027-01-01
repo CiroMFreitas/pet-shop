@@ -1,4 +1,5 @@
 allowBuilds:
   '@prisma/engines': true
+  core-js: true
   lefthook: true
   prisma: true
