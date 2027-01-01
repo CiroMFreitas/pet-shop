@@ -1,21 +1,30 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PawPrint, Phone, User } from "lucide-react";
+import { cn } from "cn";
+import { format, startOfToday } from "date-fns";
+import { CalendarIcon, ChevronDownIcon, PawPrint, Phone, User } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { IMaskInput } from "react-imask";
 import { z } from "zod";
 import { Button } from "../ui/button";
+import { Calendar } from "../ui/calendar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Field, FieldError, FieldLabel, FieldSet } from "../ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Textarea } from "../ui/textarea";
 
 const appointmentFormSchema = z.object({
     tutorName: z.string().min(3, "O nome do tutor é obrigatório"),
     petName: z.string().min(3, "O nome do pet é obrigatório"),
     phone: z.string().min(11, "O telefone é obrigatório"),
-    description: z.string().min(3, "A descrição é obrigatória")
+    description: z.string().min(3, "A descrição é obrigatória"),
+    scheduleAt: z.date({
+        error: "A data do agendamento é obrigatória"
+    }).min(startOfToday(), {
+        message: "A data não pode ser no passado"
+    })
 });
 
 type AppointmentFormValues = z.infer<typeof appointmentFormSchema>;
@@ -27,7 +36,8 @@ export function AppointmentForm() {
             tutorName: "",
             petName: "",
             phone: "",
-            description: ""
+            description: "",
+            scheduleAt: undefined
         }
     });
 
@@ -54,10 +64,12 @@ export function AppointmentForm() {
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                         <Field>
                             <FieldLabel htmlFor="tutorName">Nome do tutor</FieldLabel>
+
                             <InputGroup>
                                 <InputGroupAddon>
                                     <User className="size-5 text-content-brand" />
                                 </InputGroupAddon>
+
                                 <InputGroupInput
                                     id="tutorName"
                                     placeholder="Helena Souza"
@@ -65,6 +77,7 @@ export function AppointmentForm() {
                                     {...form.register('tutorName')}
                                 />
                             </InputGroup>
+
                             <FieldError
                                 errors={
                                     form.formState.errors.tutorName
@@ -76,10 +89,12 @@ export function AppointmentForm() {
 
                         <Field>
                             <FieldLabel htmlFor="petName">Nome do pet</FieldLabel>
+
                             <InputGroup>
                                 <InputGroupAddon>
                                     <PawPrint className="size-5 text-content-brand" />
                                 </InputGroupAddon>
+
                                 <InputGroupInput
                                     id="petName"
                                     placeholder="Cheddar"
@@ -87,6 +102,7 @@ export function AppointmentForm() {
                                     {...form.register('petName')}
                                 />
                             </InputGroup>
+
                             <FieldError
                                 errors={
                                     form.formState.errors.petName
@@ -98,6 +114,7 @@ export function AppointmentForm() {
 
                         <Field>
                             <FieldLabel htmlFor="phone">Telefone</FieldLabel>
+
                             <div className="relative">
                                 <Phone className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-content-brand" />
 
@@ -115,11 +132,13 @@ export function AppointmentForm() {
                                     )}
                                 />
                             </div>
+
                             <FieldError errors={form.formState.errors.phone ? [form.formState.errors.phone] : []} />
                         </Field>
 
                         <Field>
                             <FieldLabel htmlFor="description">Descrição do serviço</FieldLabel>
+
                             <Textarea
                                 id="description"
                                 placeholder="Banho e tosa"
@@ -127,6 +146,7 @@ export function AppointmentForm() {
                                 {...form.register('description')}
                                 className="resize-none"
                             />
+
                             <FieldError
                                 errors={
                                     form.formState.errors.description
@@ -136,7 +156,60 @@ export function AppointmentForm() {
                             />
                         </Field>
 
-                        <Button variant="brand" type="submit" className="mt-2 self-end">Agendar</Button>
+                        <Field className="flex flex-col">
+                            <FieldLabel htmlFor="scheduleAt">Data</FieldLabel>
+
+                            <Controller
+                                control={form.control}
+                                name="scheduleAt"
+                                render={({ field }) => (
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                id="scheduleAt"
+                                                type="button"
+                                                variant="outline"
+                                                className={cn(
+                                                    'w-full justify-between text-left font-normal bg-background-tertiary border-border-primary text-content-primary hover:bg-background-tertiary hover:border-border-secondary hover:text-content-primary focus-visible:ring-offset-0 focus-visible:ring-1 focus-visible:ring-border-brand focus:border-border-brand focus-visible:border-border-brand',
+                                                    !field.value && 'text-content-secondary'
+                                                )}
+                                            >
+                                                <div className="relative flex items-center gap-2">
+                                                    <CalendarIcon className="pointer-events-none size-5 text-content-brand" />
+
+                                                    {field.value ? (
+                                                        format(field.value, 'dd/MM/yyyy')
+                                                    ) : (
+                                                        <span>Selecione uma data</span>
+                                                    )}
+                                                </div>
+
+                                                <ChevronDownIcon className="size-5 text-content-secondary" />
+                                            </Button>
+                                        </PopoverTrigger>
+
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                selected={field.value}
+                                                onSelect={field.onChange}
+                                                disabled={(date) => date < startOfToday()}
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                )}
+                            />
+
+                            <FieldError
+                                errors={
+                                    form.formState.errors.scheduleAt
+                                        ? [form.formState.errors.scheduleAt]
+                                        : []
+                                }
+                            />
+                        </Field>
+
+                        <Button variant="brand" type="submit" className="mt-2 self-end">Salvar</Button>
                     </form>
                 </FieldSet>
             </DialogContent>
