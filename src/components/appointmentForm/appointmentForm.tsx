@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
 import { format, setHours, setMinutes, startOfToday } from "date-fns";
-import { CalendarIcon, ChevronDownIcon, Clock, PawPrint, Phone, User } from "lucide-react";
+import { CalendarIcon, ChevronDownIcon, Clock, Loader2, PawPrint, Phone, User } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { IMaskInput } from "react-imask";
 import { z } from "zod";
@@ -47,7 +47,8 @@ export function AppointmentForm() {
             petName: "",
             phone: "",
             description: "",
-            scheduleAt: undefined
+            scheduleAt: undefined,
+            time: ""
         }
     });
 
@@ -166,99 +167,108 @@ export function AppointmentForm() {
                             />
                         </Field>
 
-                        <Field className="flex flex-col">
-                            <FieldLabel htmlFor="scheduleAt">Data</FieldLabel>
+                        <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+                            <Field className="flex flex-col">
+                                <FieldLabel htmlFor="scheduleAt">Data</FieldLabel>
 
-                            <Controller
-                                control={form.control}
-                                name="scheduleAt"
-                                render={({ field }) => (
-                                    <Popover>
-                                        <PopoverTrigger asChild>
-                                            <Button
-                                                id="scheduleAt"
-                                                type="button"
-                                                variant="outline"
-                                                className={cn(
-                                                    'w-full justify-between text-left font-normal bg-background-tertiary border-border-primary text-content-primary hover:bg-background-tertiary hover:border-border-secondary hover:text-content-primary focus-visible:ring-offset-0 focus-visible:ring-1 focus-visible:ring-border-brand focus:border-border-brand focus-visible:border-border-brand',
-                                                    !field.value && 'text-content-secondary'
-                                                )}
-                                            >
-                                                <div className="relative flex items-center gap-2">
-                                                    <CalendarIcon className="pointer-events-none size-5 text-content-brand" />
-
-                                                    {field.value ? (
-                                                        format(field.value, 'dd/MM/yyyy')
-                                                    ) : (
-                                                        <span>Selecione uma data</span>
+                                <Controller
+                                    control={form.control}
+                                    name="scheduleAt"
+                                    render={({ field }) => (
+                                        <Popover>
+                                            <PopoverTrigger asChild>
+                                                <Button
+                                                    id="scheduleAt"
+                                                    type="button"
+                                                    variant="outline"
+                                                    className={cn(
+                                                        'w-full justify-between text-left font-normal bg-background-tertiary border-border-primary text-content-primary hover:bg-background-tertiary hover:border-border-secondary hover:text-content-primary focus-visible:ring-offset-0 focus-visible:ring-1 focus-visible:ring-border-brand focus:border-border-brand focus-visible:border-border-brand',
+                                                        !field.value && 'text-content-secondary'
                                                     )}
+                                                >
+                                                    <div className="relative flex items-center gap-2">
+                                                        <CalendarIcon className="pointer-events-none size-5 text-content-brand" />
+
+                                                        {field.value ? (
+                                                            format(field.value, 'dd/MM/yyyy')
+                                                        ) : (
+                                                            <span>Selecione uma data</span>
+                                                        )}
+                                                    </div>
+
+                                                    <ChevronDownIcon className="size-5 text-content-secondary" />
+                                                </Button>
+                                            </PopoverTrigger>
+
+                                            <PopoverContent className="w-auto p-0" align="start">
+                                                <Calendar
+                                                    mode="single"
+                                                    selected={field.value}
+                                                    onSelect={field.onChange}
+                                                    disabled={(date) => date < startOfToday()}
+                                                />
+                                            </PopoverContent>
+                                        </Popover>
+                                    )}
+                                />
+
+                                <FieldError
+                                    errors={
+                                        form.formState.errors.scheduleAt
+                                            ? [form.formState.errors.scheduleAt]
+                                            : []
+                                    }
+                                />
+                            </Field>
+
+                            <Field className="flex flex-col">
+                                <FieldLabel htmlFor="time">Hora</FieldLabel>
+
+                                <Controller
+                                    control={form.control}
+                                    name="time"
+                                    render={({ field }) => (
+                                        <Select
+                                            onValueChange={field.onChange}
+                                            value={field.value}
+                                        >
+                                            <SelectTrigger>
+                                                <div className="flex items-center gap-2">
+                                                    <Clock className="size-5 text-content-brand" />
+
+                                                    <SelectValue placeholder="--:--" />
                                                 </div>
+                                            </SelectTrigger>
 
-                                                <ChevronDownIcon className="size-5 text-content-secondary" />
-                                            </Button>
-                                        </PopoverTrigger>
+                                            <SelectContent>
+                                                {TIME_OPTIONS.map((time) => (
+                                                    <SelectItem key={time} value={time}>
+                                                        {time}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    )}
+                                />
 
-                                        <PopoverContent className="w-auto p-0" align="start">
-                                            <Calendar
-                                                mode="single"
-                                                selected={field.value}
-                                                onSelect={field.onChange}
-                                                disabled={(date) => date < startOfToday()}
-                                            />
-                                        </PopoverContent>
-                                    </Popover>
+                                <FieldError
+                                    errors={
+                                        form.formState.errors.time
+                                            ? [form.formState.errors.time]
+                                            : []
+                                    }
+                                />
+                            </Field>
+                        </div>
+
+                        <div className="flex justify-end">
+                            <Button type="submit" variant="brand" disabled={form.formState.isSubmitting}>
+                                {form.formState.isSubmitting && (
+                                    <Loader2 className="size-5 animate-spin" />
                                 )}
-                            />
-
-                            <FieldError
-                                errors={
-                                    form.formState.errors.scheduleAt
-                                        ? [form.formState.errors.scheduleAt]
-                                        : []
-                                }
-                            />
-                        </Field>
-
-                        <Field className="flex flex-col">
-                            <FieldLabel htmlFor="time">Hora</FieldLabel>
-
-                            <Controller
-                                control={form.control}
-                                name="time"
-                                render={({ field }) => (
-                                    <Select
-                                        onValueChange={field.onChange}
-                                        value={field.value}
-                                    >
-                                        <SelectTrigger>
-                                            <div className="flex items-center gap-2">
-                                                <Clock className="size-5 text-content-brand" />
-
-                                                <SelectValue placeholder="--:-- --" />
-                                            </div>
-                                        </SelectTrigger>
-
-                                        <SelectContent>
-                                            {TIME_OPTIONS.map((time) => (
-                                                <SelectItem key={time} value={time}>
-                                                    {time}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                            />
-
-                            <FieldError
-                                errors={
-                                    form.formState.errors.time
-                                        ? [form.formState.errors.time]
-                                        : []
-                                }
-                            />
-                        </Field>
-
-                        <Button variant="brand" type="submit" className="mt-2 self-end">Salvar</Button>
+                                Agendar
+                            </Button>
+                        </div>
                     </form>
                 </FieldSet>
             </DialogContent>
