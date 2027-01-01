@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
-import { format, startOfToday } from "date-fns";
+import { format, setHours, setMinutes, startOfToday } from "date-fns";
 import { CalendarIcon, ChevronDownIcon, PawPrint, Phone, User } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { IMaskInput } from "react-imask";
@@ -24,7 +24,16 @@ const appointmentFormSchema = z.object({
         error: "A data do agendamento é obrigatória"
     }).min(startOfToday(), {
         message: "A data não pode ser no passado"
-    })
+    }),
+    time: z.string().min(1, "A hora é obrigatória")
+}).refine((data) => {
+    const [hour, minute] = data.time.split(":")
+    const scheduleDateTime = setMinutes(setHours(data.scheduleAt, Number(hour)), Number(minute));
+
+    return scheduleDateTime > new Date();
+}, {
+    path: ["time"],
+    error: "O horário não pode ser no passado"
 });
 
 type AppointmentFormValues = z.infer<typeof appointmentFormSchema>;
@@ -209,6 +218,59 @@ export function AppointmentForm() {
                             />
                         </Field>
 
+                        <Field className="flex flex-col">
+                            <FieldLabel htmlFor="scheduleAt">Data</FieldLabel>
+
+                            <Controller
+                                control={form.control}
+                                name="scheduleAt"
+                                render={({ field }) => (
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                id="scheduleAt"
+                                                type="button"
+                                                variant="outline"
+                                                className={cn(
+                                                    'w-full justify-between text-left font-normal bg-background-tertiary border-border-primary text-content-primary hover:bg-background-tertiary hover:border-border-secondary hover:text-content-primary focus-visible:ring-offset-0 focus-visible:ring-1 focus-visible:ring-border-brand focus:border-border-brand focus-visible:border-border-brand',
+                                                    !field.value && 'text-content-secondary'
+                                                )}
+                                            >
+                                                <div className="relative flex items-center gap-2">
+                                                    <CalendarIcon className="pointer-events-none size-5 text-content-brand" />
+
+                                                    {field.value ? (
+                                                        format(field.value, 'dd/MM/yyyy')
+                                                    ) : (
+                                                        <span>Selecione uma data</span>
+                                                    )}
+                                                </div>
+
+                                                <ChevronDownIcon className="size-5 text-content-secondary" />
+                                            </Button>
+                                        </PopoverTrigger>
+
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                selected={field.value}
+                                                onSelect={field.onChange}
+                                                disabled={(date) => date < startOfToday()}
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                )}
+                            />
+
+                            <FieldError
+                                errors={
+                                    form.formState.errors.scheduleAt
+                                        ? [form.formState.errors.scheduleAt]
+                                        : []
+                                }
+                            />
+                        </Field>
+
                         <Button variant="brand" type="submit" className="mt-2 self-end">Salvar</Button>
                     </form>
                 </FieldSet>
@@ -216,3 +278,20 @@ export function AppointmentForm() {
         </Dialog>
     );
 }
+
+function generateTimeOptions() {
+    const times = [];
+
+    for (let hour = 9; hour <= 21; hour++) {
+        for (let minute = 0; minute < 60; minute += 30) {
+            if (hour === 21 && minute > 0) break;
+
+            const timeString = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+            times.push(timeString);
+        }
+    }
+
+    return times;
+}
+
+const TIME_OPTIONS = generateTimeOptions();
